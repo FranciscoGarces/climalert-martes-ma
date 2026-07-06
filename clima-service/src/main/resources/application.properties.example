@@ -1,0 +1,11 @@
+# WeatherAPI
+weatherapi.key=TU_API_KEY_ACA
+weatherapi.location=Buenos Aires
+
+# Mail
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=TU_MAIL@gmail.com
+spring.mail.password=TU_APP_PASSWORD_SIN_ESPACIOS
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true

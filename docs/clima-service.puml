@@ -1,0 +1,79 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+
+class ClimaRecord <<record>> {
+  + humedad: Float
+  + temperatura: Float
+  + fecha: LocalDateTime
+  + esCondicionCritica(): boolean
+  + detalleClima(): String
+}
+
+interface HistorialDeClimaRepository {
+  + getLatestEventsDesde(desde: LocalDateTime): List<ClimaRecord>
+  + save(clima: ClimaRecord): void
+  + obtenerHistorialCompleto(): List<ClimaRecord>
+}
+
+class InMemoryHistorialDeClimaRepository {
+  - historialDeClima: List<ClimaRecord>
+  + getLatestEventsDesde(desde: LocalDateTime): List<ClimaRecord>
+  + save(clima: ClimaRecord): void
+  + obtenerHistorialCompleto(): List<ClimaRecord>
+}
+
+interface ProveedorDelClima {
+  + obtenerClima(): WeatherApiDTO
+}
+
+class WeatherApiProveedorDeClima {
+  - apiKey: String
+  - location: String
+  - restClient: RestClient
+  + obtenerClima(): WeatherApiDTO
+}
+
+interface IEmailService {
+  + enviar(destino: String, mensaje: String): Boolean
+}
+
+class EmailService {
+  - mailUsername: String
+  - javaMailSender: JavaMailSender
+  + enviar(destino: String, mensaje: String): Boolean
+}
+
+class ClimaService {
+  - historialDeClima: HistorialDeClimaRepository
+  - clima: ProveedorDelClima
+  + fetchWeatherData(): void
+}
+
+class ProcesadorDeDatosService {
+  - historialDeClima: HistorialDeClimaRepository
+  - emailNotificator: IEmailService
+  - contactosAlerta: List<String>
+  - ultimaActualizacion: LocalDateTime
+  - procesarDatos(): void
+}
+
+class WeatherApiDTO <<record>> {
+  + current: Current
+}
+
+
+InMemoryHistorialDeClimaRepository ..|> HistorialDeClimaRepository
+WeatherApiProveedorDeClima ..|> ProveedorDelClima
+EmailService ..> IEmailService
+
+ClimaService --> HistorialDeClimaRepository
+ClimaService --> ProveedorDelClima
+ProcesadorDeDatosService --> HistorialDeClimaRepository
+ProcesadorDeDatosService --> IEmailService
+ProcesadorDeDatosService ..> ClimaRecord
+
+WeatherApiProveedorDeClima ..> WeatherApiDTO
+ClimaService ..> ClimaRecord
+
+@enduml
